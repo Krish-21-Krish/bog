@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histora</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Setup Overlay -->
+    <div id="setup-overlay" class="overlay active">
+        <div class="setup-modal glass-panel">
+            <h2>Select Participating Countries</h2>
+            <p>Choose 2 to 4 nations to build your geopolitical sandbox.</p>
+
+            <div class="setup-options-row">
+                <div class="setup-group">
+                    <label for="scenario-select" class="setup-label">Starting Scenario:</label>
+                    <select id="scenario-select" class="glass-select">
+                        <option value="historical">Historical Base (1939)</option>
+                        <option value="high-tension">High Tension World</option>
+                        <option value="peaceful">Peaceful World</option>
+                        <option value="economic-crisis">Global Economic Crisis</option>
+                    </select>
+                </div>
+                <div class="setup-group">
+                    <label for="player-select" class="setup-label">Play As:</label>
+                    <select id="player-select" class="glass-select">
+                        <option value="spectator">Spectator (AI Only)</option>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+            </div>
+
+            <div class="country-selection" id="country-selection">
+                <!-- Populated by JS -->
+            </div>
+            <div class="setup-actions">
+                <button id="btn-start-sim" class="btn primary" disabled>Start Simulation (1939)</button>
+            </div>
+            <div id="setup-error" class="status-message error"></div>
+
+            <div class="experimentation-log" id="experimentation-log" style="display: none;">
+                <h3>Past Run History</h3>
+                <div id="run-history-list" class="run-history-list"></div>
+            </div>
+        </div>
+    </div> <!-- Main Dashboard -->
+    <div class="app-container" id="app-container" style="display: none;">
+        <header class="glass-header">
+            <div class="header-titles">
+                <h1>HISTORA</h1>
+                <h2 class="subtitle">History Simulation Engine</h2>
+            </div>
+            <div class="current-year-display">
+                <span id="year-label">Year</span>
+                <span id="current-year-val">1939</span>
+            </div>
+
+            <div class="autopilot-toggle">
+                <label class="switch">
+                    <input type="checkbox" id="autopilot-switch">
+                    <span class="slider round"></span>
+                </label>
+                <span class="setup-label" style="color:#fff; margin-left:10px;">Autopilot / Skip Decisions</span>
+            </div>
+
+            <div class="controls">
+                <button id="btn-next-step" class="btn primary">Advance Year</button>
+                <button id="btn-jump-2025" class="btn outline">Jump to 2025</button>
+                <button id="btn-reset" class="btn secondary">Reset</button>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <!-- Left Panel: Global State & Country Status -->
+            <section class="panel world-state-panel glass-panel">
+                <h3>Global & National Metrics</h3>
+
+                <div class="global-tension-box">
+                    <div class="metric-header">
+                        <span class="metric-label">Global Tension (War Risk)</span>
+                        <span id="tension-val" class="metric-value-text">0%</span>
+                    </div>
+                    <div class="metric-bar-container">
+                        <div id="tension-bar" class="metric-bar color-tension" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="agents-list" id="agents-list">
+                    <!-- Country Agents Populated by JS -->
+                </div>
+
+                <div class="interventions-box" id="interventions-box" style="display: none;">
+                    <h4>Global Interventions</h4>
+                    <select id="intervention-select" class="glass-select" style="margin-bottom: 0.5rem;">
+                        <option value="boost-economy">Fund Global Development (Boost Economy)</option>
+                        <option value="boost-military">Arms Proliferation (Increase Military)</option>
+                        <option value="stir-unrest">Fund Dissidents (Reduce Stability)</option>
+                        <option value="peace-summit">Mediate Peace Summit (Reduce Tension)</option>
+                    </select>
+                    <button id="btn-apply-intervention" class="btn outline" style="width: 100%;">Apply
+                        Intervention</button>
+                    <div id="intervention-status" class="status-message" style="margin-top: 0.5rem; display: none;">
+                        Intervention applied!</div>
+                </div>
+            </section>
+
+            <!-- Center Panel: Narrative Timeline -->
+            <section class="panel timeline-panel glass-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin-bottom: 0;">Emergent History Log</h3>
+
+                    <div class="autopilot-toggle" style="font-size: 0.85rem;">
+                        <span class="setup-label"
+                            style="color:var(--text-secondary); margin-right:8px;">Summarized</span>
+                        <label class="switch" style="width: 34px; height: 18px;">
+                            <input type="checkbox" id="timeline-view-switch">
+                            <span class="slider round"></span>
+                        </label>
+                        <span class="setup-label" style="color:var(--text-secondary); margin-left:8px;">Detailed</span>
+                    </div>
+                </div>
+                <div class="timeline-feed" id="timeline-feed">
+                    <!-- Events populated by JS -->
+                </div>
+            </section>
+
+            <!-- Right Panel: Diplomacy Matrix -->
+            <section class="panel diplomacy-panel glass-panel">
+                <h3>Diplomacy Web</h3>
+                <p class="hint-text">Trust (+100) vs Hostility (-100)</p>
+                <div class="diplomacy-matrix" id="diplomacy-matrix">
+                    <!-- Matrix populated by JS -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Strategy Decision Modal -->
+    <div id="decision-overlay" class="overlay">
+        <div class="decision-modal glass-panel">
+            <h2 id="decision-title">National Strategy Required</h2>
+            <p id="decision-prompt" style="color: var(--text-secondary); margin-bottom: 1.5rem;"></p>
+
+            <div class="decision-alternatives" style="margin-top: 1.5rem;">
+                <label class="setup-label">Select high-level strategy for this year:</label>
+                <select id="strategy-select" class="glass-select" style="margin-top: 0.5rem;">
+                    <option value="Military Expansion">Military Expansion</option>
+                    <option value="Economic Growth">Economic Growth</option>
+                    <option value="Diplomatic Alliances">Diplomatic Alliances</option>
+                    <option value="Internal Stabilization">Internal Stabilization</option>
+                    <option value="Neutral Stance">Neutral Stance</option>
+                </select>
+            </div>
+
+            <div class="decision-actions" style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button id="btn-approve-strategy" class="btn primary" style="flex: 1;">Confirm Strategy</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
